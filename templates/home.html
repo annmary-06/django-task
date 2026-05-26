@@ -1,0 +1,123 @@
+{% extends 'forms.html' %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2>
+        Welcome,
+        <span class="text-primary">
+            {{ user.username }}
+        </span> 👋
+    </h2>
+    <p class="text-muted">Here's what's happening with your courses today.</p>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+            <div>
+                <h4 class="card-title mb-2">Course Catalog</h4>
+                <p class="text-muted mb-0">Use the dashboard to manage courses and instructors from one place.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'course_create' %}" class="btn btn-primary btn-sm">Add Course</a>
+                <a href="{% url 'instructor_create' %}" class="btn btn-outline-secondary btn-sm">Add Instructor</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">Latest Courses</h5>
+    </div>
+    <div class="table-responsive text-nowrap">
+        <table class="table mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th style="width:20%">Title</th>
+                    <th style="width:55%">Description</th>
+                    <th style="width:15%">Instructors</th>
+                    <th class="text-end" style="width:10%">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                <tr>
+                    <td>{{ course.title }}</td>
+                    <td>
+                        <span id="course-desc-{{ course.id }}-preview" class="text-dark fw-semibold">{{ course.description|truncatechars:90 }}</span>
+                        {% if course.description|length > 90 %}
+                            <div class="mt-2">
+                                <a href="#" class="text-primary small toggle-desc" data-target="course-desc-{{ course.id }}">View more</a>
+                            </div>
+                            <div id="course-desc-{{ course.id }}-full" class="d-none small text-dark fw-semibold mt-2">{{ course.description }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if course.instructor_set.all %}
+                            {% for instructor in course.instructor_set.all %}
+                                {{ instructor.name }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted">None</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-2">
+                            <a href="{% url 'course_update' course.id %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <a href="{% url 'course_delete' course.id %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center py-4">No courses available yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Instructors</h5>
+        <a href="{% url 'instructor_create' %}" class="btn btn-sm btn-primary">Add Instructor</a>
+    </div>
+    <div class="table-responsive text-nowrap">
+        <table class="table mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Course</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for instructor in instructors %}
+                <tr>
+                    <td>{{ instructor.name }}</td>
+                    <td>{{ instructor.email }}</td>
+                    <td>{{ instructor.department }}</td>
+                    <td>{{ instructor.course.title }}</td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-2">
+                            <a href="{% url 'instructor_update' instructor.id %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <a href="{% url 'instructor_delete' instructor.id %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-4">No instructors available yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
